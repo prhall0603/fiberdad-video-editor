@@ -319,7 +319,11 @@ def process_video(input_path: Path, output_path: Path, cfg: dict):
         logo_path = Path(__file__).parent / cfg["brand"].get("logo_path", "assets/logo.gif")
         has_logo = logo_path.exists()
         if has_logo:
-            inputs += ["-ignore_loop", "0", "-i", str(logo_path)]
+            # -ignore_loop only needed for animated GIFs
+            if logo_path.suffix.lower() == ".gif":
+                inputs += ["-ignore_loop", "0", "-i", str(logo_path)]
+            else:
+                inputs += ["-i", str(logo_path)]
 
         # Determine crop for 9:16
         is_portrait = src_h > src_w
