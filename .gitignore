@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.processed_videos.txt
+*.log
+
+# Credentials — never commit these
+/etc/.truenascreds
+config.local.json

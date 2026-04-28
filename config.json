@@ -1,0 +1,61 @@
+{
+  "nas_input_folder": "/run/user/1000/gvfs/smb-share:server=192.168.53.240,share=storage,user=paul/Videos for editing",
+  "nas_output_folder": "/run/user/1000/gvfs/smb-share:server=192.168.53.240,share=storage,user=paul/Finished Video",
+  "nas_stable_input": "/mnt/truenas/Videos for editing",
+  "nas_stable_output": "/mnt/truenas/Finished Video",
+  "brand": {
+    "name": "The Fiber Dad",
+    "website": "thefiberdad.com",
+    "logo_path": "assets/logo.png",
+    "primary_color": "#00AAFF",
+    "accent_color": "#FF6B00",
+    "text_color": "#FFFFFF"
+  },
+  "caption_style": {
+    "mode": "tiktok_word",
+    "font": "Arial",
+    "font_size": 68,
+    "font_bold": true,
+    "text_color": "white",
+    "highlight_color": "#FFE500",
+    "shadow": true,
+    "shadow_color": "black",
+    "shadow_offset": 3,
+    "outline_color": "#000000",
+    "outline_width": 4,
+    "position": "bottom_third",
+    "max_words_per_line": 4,
+    "all_caps": true
+  },
+  "output": {
+    "format": "9x16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "video_bitrate": "8M",
+    "audio_bitrate": "192k",
+    "codec": "libx264",
+    "preset": "medium",
+    "crf": 18
+  },
+  "whisper": {
+    "model": "base",
+    "language": "en",
+    "word_timestamps": true
+  },
+  "intro": {
+    "enabled": false,
+    "duration": 1.5,
+    "logo_animation": true
+  },
+  "outro": {
+    "enabled": true,
+    "duration": 2.0,
+    "text": "thefiberdad.com",
+    "cta": "Follow for more Knoxville tech tips!"
+  },
+  "watch_mode": {
+    "interval_seconds": 30,
+    "skip_processed": true
+  }
+}
