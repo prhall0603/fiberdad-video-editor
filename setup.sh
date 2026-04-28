@@ -15,7 +15,11 @@ if [ "$1" = "--sudo" ]; then
     # Save NAS credentials
     echo "[2/3] Writing NAS credentials..."
     CREDS="/etc/.truenascreds"
-    printf "username=paul\npassword=YOUR_NAS_PASSWORD\n" > "$CREDS"
+    read -rp "  TrueNAS SMB username [paul]: " NAS_USER
+    NAS_USER="${NAS_USER:-paul}"
+    read -rsp "  TrueNAS SMB password: " NAS_PASS
+    echo ""
+    printf "username=%s\npassword=%s\n" "$NAS_USER" "$NAS_PASS" > "$CREDS"
     chmod 600 "$CREDS"
     echo "  Written: $CREDS"
 

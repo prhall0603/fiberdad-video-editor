@@ -339,8 +339,9 @@ def process_video(input_path: Path, output_path: Path, cfg: dict):
                 f"scale={target_w}:{target_h}"
             )
 
-        # Subtitle filter
-        vf_subs = f"ass={ass_path}"
+        # Subtitle filter — escape path for ffmpeg filter_complex
+        ass_escaped = str(ass_path).replace("\\", "\\\\").replace(":", "\\:")
+        vf_subs = f"ass={ass_escaped}"
 
         # Logo overlay
         logo_size = int(target_w * 0.22)
@@ -349,10 +350,12 @@ def process_video(input_path: Path, output_path: Path, cfg: dict):
         ly = pad
 
         if has_logo:
+            # loop=1 keeps the static PNG alive for the full video duration
+            # eof_action=pass lets the overlay continue when PNG stream ends
             filter_complex = (
                 f"[0:v]{vf_scale}[base];"
-                f"[1:v]scale={logo_size}:-1[logo];"
-                f"[base][logo]overlay={lx}:{ly}:shortest=1[overlaid];"
+                f"[1:v]scale={logo_size}:-1,loop=loop=-1:size=1:start=0[logo];"
+                f"[base][logo]overlay={lx}:{ly}:eof_action=pass[overlaid];"
                 f"[overlaid]{vf_subs}[v]"
             )
             map_args = ["-map", "[v]", "-map", "0:a"]
@@ -412,6 +415,46 @@ def process_video(input_path: Path, output_path: Path, cfg: dict):
             shutil.copy2(str(main_video), str(output_path))
 
         print(f"\n  [done] {output_path}")
+        _notify_slack(cfg, output_path)
+
+
+def _load_env():
+    """Load .env file from the project directory into os.environ."""
+    env_file = Path(__file__).parent / ".env"
+    if env_file.exists():
+        for line in env_file.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+def _notify_slack(cfg: dict, output_path: Path):
+    """Post a completion message to Slack via Incoming Webhook."""
+    _load_env()
+    webhook_url = os.environ.get("SLACK_WEBHOOK_URL") or cfg.get("slack_webhook_url", "")
+    if not webhook_url:
+        return
+    try:
+        import urllib.request, json as _json
+        size_mb = output_path.stat().st_size / 1_048_576
+        payload = {
+            "text": (
+                f":clapper: *Video ready!* — The Fiber Dad\n"
+                f"*File:* `{output_path.name}`\n"
+                f"*Size:* {size_mb:.1f} MB\n"
+                f"*Location:* Finished Video on TrueNAS (192.168.53.240)"
+            )
+        }
+        data = _json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            webhook_url, data=data,
+            headers={"Content-Type": "application/json"}
+        )
+        urllib.request.urlopen(req, timeout=10)
+        print("  [slack] Notification sent.")
+    except Exception as e:
+        print(f"  [slack] Could not send notification: {e}")
 
 
 def _run(cmd: list):

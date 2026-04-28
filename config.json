@@ -13,7 +13,7 @@
   },
   "caption_style": {
     "mode": "tiktok_word",
-    "font": "Arial",
+    "font": "DejaVu Sans",
     "font_size": 68,
     "font_bold": true,
     "text_color": "white",
@@ -54,6 +54,7 @@
     "text": "thefiberdad.com",
     "cta": "Follow for more Knoxville tech tips!"
   },
+  "slack_webhook_url": "",
   "watch_mode": {
     "interval_seconds": 30,
     "skip_processed": true
